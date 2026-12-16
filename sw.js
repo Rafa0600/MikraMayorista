@@ -1,7 +1,7 @@
 // Mikra Mayorista — service worker (para instalarla como app)
 // La página SIEMPRE se baja de internet (nunca queda vieja); la copia guardada
 // se usa solo sin conexión. El catálogo (workers.dev) y las fotos van directo.
-const CACHE = 'mikra-mayorista-v1';
+const CACHE = (self.location.pathname.includes("/MikraMayorista/") || /mikra\.com\.ar$/.test(self.location.hostname)) ? "mikra-mayorista-clave-v1" : "mikra-mayorista-v1";
 const ARCHIVOS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

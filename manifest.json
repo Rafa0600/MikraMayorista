@@ -1,8 +1,8 @@
 {
   "name": "Mikra Mayorista",
   "short_name": "Mikra Mayorista",
-  "description": "Armá tu pedido mayorista de Mikra",
-  "id": "/Mayorista/?app=mayorista",
+  "description": "Catálogo mayorista de Mikra (con usuario y contraseña)",
+  "id": "/MikraMayorista/?app=mikra-mayorista",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

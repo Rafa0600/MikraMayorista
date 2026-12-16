@@ -393,7 +393,7 @@
         <label class="cf-l" for="cfU">Usuario (para entrar)</label>
         <input id="cfU" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ej: modalaura" oninput="_uTocado=true">
         <label class="cf-l" for="cfP">Contraseña</label>
-        <div class="cf-p"><input id="cfP" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"><button type="button" onclick="$('cfP').value=claveNueva()" title="Otra contraseña">↻</button></div>
+        <input id="cfP" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
         <label class="cf-c"><input type="checkbox" id="cfPre"> Ve los precios</label>
         <label class="cf-c" id="cfActRow"><input type="checkbox" id="cfAct"> Activo (puede entrar)</label>
         <div class="en-err" id="cfErr"></div>
@@ -1011,7 +1011,6 @@ function cerrarMk() { $('mkBg').classList.remove('show'); }
 // ── 👥 Clientes (solo Mikra): usuario + contraseña de cada mayorista para la versión con clave ──
 const LINK_CLAVE = 'https://mayorista.mikra.com.ar/';
 let _cls = [], _clEd = null, _uTocado = false, _datos = '';
-function claveNueva() { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let r = ''; for (let i = 0; i < 6; i++) r += a[Math.floor(Math.random() * a.length)]; return r; }
 function usuarioDe(n) { return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20); }
 async function apiCl(method, body, qs) {
     const r = await fetch(API + '/admin/clientes' + (qs || ''), { method, headers: { 'X-Token': getAdm(), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -1043,7 +1042,7 @@ function editarCliente(i) {
     $('cfT').textContent = c ? 'Editar cliente' : 'Nuevo cliente';
     $('cfNom').value = c ? c.nombre : '';
     $('cfU').value = c ? c.u : ''; $('cfU').disabled = !!c;
-    $('cfP').value = c ? '' : claveNueva(); $('cfP').placeholder = c ? 'Vacío = no cambiar' : 'Contraseña';
+    $('cfP').value = ''; $('cfP').placeholder = c ? 'Escribí una nueva (vacío = no cambiar)' : 'Escribí la contraseña (mínimo 4)';
     $('cfPre').checked = c ? c.precios : true;
     $('cfAct').checked = c ? c.activo : true;
     $('cfActRow').style.display = c ? '' : 'none'; $('cfDel').style.display = c ? '' : 'none';
@@ -1055,12 +1054,13 @@ function cerrarCf() { $('cfBg').classList.remove('show'); }
 async function guardarCliente() {
     const nombre = $('cfNom').value.trim(), u = ($('cfU').value.trim() || usuarioDe(nombre)).toLowerCase(), pw = $('cfP').value.trim();
     if (!nombre) { $('cfErr').textContent = 'Poné el nombre del cliente'; return; }
-    if (!_clEd && !pw) { $('cfErr').textContent = 'Poné una contraseña'; return; }
+    if (!_clEd && !pw) { $('cfErr').textContent = 'Escribí la contraseña'; $('cfP').focus(); return; }
+    if (pw && pw.length < 4) { $('cfErr').textContent = 'La contraseña tiene que tener al menos 4 caracteres'; $('cfP').focus(); return; }
     $('cfBtn').disabled = true; $('cfErr').textContent = '';
     try {
         const d = await apiCl('POST', { nuevo: !_clEd, u, nombre, p: pw, precios: $('cfPre').checked, activo: _clEd ? $('cfAct').checked : true });
         if (!d) return;
-        const L = await apiCl('GET'); if (L) { _cls = L.clientes; pintarClientes(); }
+        _cls = _cls.filter(x => x.u !== d.cliente.u).concat(d.cliente).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')); pintarClientes();
         if (pw) {   // contraseña nueva: mostrar los datos para mandarle
             _datos = 'Hola ' + nombre + '! Este es tu acceso al catálogo mayorista de Mikra 👇\n' + LINK_CLAVE + '\nUsuario: ' + u + '\nContraseña: ' + pw;
             $('cfT').textContent = '✓ Listo'; $('cfTxt').textContent = _datos;
@@ -1078,7 +1078,7 @@ async function borrarCliente() {
     if (!_clEd || !confirm('¿Borrar a ' + _clEd.nombre + '? Ya no va a poder entrar.')) return;
     try {
         const d = await apiCl('DELETE', null, '?u=' + encodeURIComponent(_clEd.u)); if (!d) return;
-        const L = await apiCl('GET'); if (L) { _cls = L.clientes; pintarClientes(); }
+        _cls = _cls.filter(x => x.u !== _clEd.u); pintarClientes();
         cerrarCf(); toast('Cliente borrado');
     } catch (e) { $('cfErr').textContent = e.message; }
 }
