@@ -11,7 +11,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('mikra-mayorista') && k !== CACHE).map(k => caches.delete(k))))   // solo las suyas: en rafa0600.github.io viven otras apps
       .then(() => self.clients.claim())
   );
 });

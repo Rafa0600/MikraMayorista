@@ -418,7 +418,7 @@
 // ── Configuración ──
 const API = 'https://mikra-mayorista.rafaelassir.workers.dev';
 // Misma página, dos versiones: index.html (con precios) y 2.html (sin precios: solo artículos y cantidades)
-const SP_LINK = /\/2(\.html)?$/.test(location.pathname) || new URLSearchParams(location.search).has('sp');
+const SP_LINK = /\/(2|mayor)(\.html)?$/.test(location.pathname) || new URLSearchParams(location.search).has('sp');
 let SP = SP_LINK;   // también se pone en true si el cliente que entró es "sin precios"
 // Versión CON CLAVE (mayorista.mikra.com.ar): cada cliente entra con su usuario y contraseña.
 // En GitHub (rafa0600.github.io/Mayorista) queda abierta, como siempre.
